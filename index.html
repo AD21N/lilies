@@ -1601,7 +1601,8 @@
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
 
-      const startTime = performance.now() * 0.001;
+      let startTime = performance.now() * 0.001;
+window.resetFlowerAnim = () => { startTime = performance.now() * 0.001; };
 
       function bindLineBuffer(buf) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -1781,5 +1782,89 @@
       };
     })();
   </script>
+
+<audio id="bg-music" src="song.mp3" loop preload="auto"></audio>
+
+<div id="intro-overlay" style="
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px;
+  background: radial-gradient(circle at 50% 48%, #14060d 0%, #010103 72%);
+  transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.1s;
+">
+  <p style="
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.15rem, 4vw, 1.5rem);
+    color: rgba(255, 240, 246, 0.82);
+    letter-spacing: 0.04em;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(255, 165, 198, 0.25);
+  ">I made something for you</p>
+
+  <button id="open-btn" type="button" style="
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(1.25rem, 4.4vw, 1.55rem);
+    letter-spacing: 0.08em;
+    color: #fff5f8;
+    background: rgba(255, 182, 208, 0.10);
+    border: 1px solid rgba(255, 200, 220, 0.38);
+    border-radius: 999px;
+    padding: 12px 42px;
+    cursor: pointer;
+    box-shadow: 0 0 28px rgba(255, 130, 178, 0.25), inset 0 0 14px rgba(255, 220, 232, 0.12);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  ">Open</button>
+</div>
+
+<script>
+  (function () {
+    const overlay = document.getElementById('intro-overlay');
+    const openBtn = document.getElementById('open-btn');
+    const audio = document.getElementById('bg-music');
+    const msg = document.querySelector('.message-container');
+
+    // Hold the bottom text animation until Open is tapped
+    if (msg) {
+      msg.style.animationPlayState = 'paused';
+    }
+
+    openBtn.addEventListener('click', function () {
+      // 1. Start music immediately on button press
+      audio.volume = 0.7;
+      audio.play().catch(() => {});
+
+      // 2. Restart the 3D flower blooming animation from 0s
+      if (typeof window.resetFlowerAnim === 'function') {
+        window.resetFlowerAnim();
+      }
+
+      // 3. Start the romantic text reveal in sync with the bloom
+      if (msg) {
+        msg.style.animation = 'none';
+        void msg.offsetWidth;
+        msg.style.animation = '';
+        msg.style.animationPlayState = 'running';
+      }
+
+      // 4. Fade out the intro screen smoothly
+      overlay.style.pointerEvents = 'none';
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.remove(), 1150);
+    });
+  })();
+</script>
+      
 </body>
 </html>
